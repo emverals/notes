@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  backup:
+    image: alpine:3.19
+    volumes:
+      - ./data:/data
+      - ./backups:/backups
+      - ./backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["apk add --no-cache sqlite gzip && /bin/sh /backup.sh"]
+    environment:
+      - DB_PATH=/data/notes.db
+      - BACKUP_DIR=/backups
+      - RETENTION_DAYS=7
+    profiles:
+      - backup

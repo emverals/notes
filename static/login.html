@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вход / Регистрация</title>
+
+  <style>
+    :root {
+      --page-bg: #1e1e1e;
+      --surface-1: #232323;
+      --surface-2: #272727;
+
+      --text-main: rgba(255,255,255,0.88);
+      --text-secondary: rgba(255,255,255,0.52);
+      --text-muted: rgba(255,255,255,0.28);
+
+      --control-border: rgba(255,255,255,0.03);
+      --control-hover: var(--surface-2);
+
+      --danger-soft: rgba(255, 170, 186, 0.76);
+      --danger-hidden: rgba(255, 170, 186, 0);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--page-bg);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .auth-wrap {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 40px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-1);
+      border: 1px solid var(--control-border);
+      align-self: center;
+    }
+
+    .segmented-btn {
+      min-height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 560;
+      letter-spacing: -0.014em;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition:
+        background-color 170ms ease,
+        border-color 170ms ease,
+        color 170ms ease,
+        transform 170ms ease;
+    }
+
+    .segmented-btn:hover {
+      color: var(--text-main);
+    }
+
+    .segmented-btn.active {
+      background: var(--surface-2);
+      border-color: rgba(255,255,255,0.04);
+      color: var(--text-main);
+    }
+
+    .segmented-btn:active,
+    .go-btn:active {
+      transform: scale(0.992);
+    }
+
+    .form-fields {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.03);
+      background: rgba(255,255,255,0.012);
+      color: var(--text-main);
+      padding: 0 14px;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 540;
+      letter-spacing: -0.012em;
+      outline: none;
+      transition:
+        background-color 170ms ease,
+        border-color 170ms ease,
+        color 170ms ease;
+    }
+
+    .field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .field:hover {
+      background: rgba(255,255,255,0.018);
+      border-color: rgba(255,255,255,0.045);
+    }
+
+    .field:focus {
+      background: rgba(255,255,255,0.02);
+      border-color: rgba(255,255,255,0.06);
+    }
+
+    .extra-field {
+      display: none;
+    }
+
+    .auth-wrap.register-mode .extra-field {
+      display: block;
+    }
+
+    .form-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      min-height: 28px;
+    }
+
+    .auth-error {
+      margin-right: auto;
+      margin-left: 4px;
+      font-size: 13px;
+      line-height: 1;
+      font-weight: 560;
+      letter-spacing: -0.012em;
+      color: var(--danger-hidden);
+      opacity: 0;
+      transform: translateY(1px);
+      transition:
+        color 170ms ease,
+        opacity 170ms ease;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .auth-error.visible {
+      color: var(--danger-soft);
+      opacity: 1;
+    }
+
+    .go-btn {
+      min-height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: rgba(255,255,255,0.64);
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 560;
+      letter-spacing: -0.013em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 170ms ease, transform 170ms ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .go-btn:hover {
+      color: rgba(255,255,255,0.86);
+    }
+
+    .go-arrow {
+      display: inline-block;
+      transition: transform 170ms ease;
+    }
+
+    .go-btn:hover .go-arrow {
+      transform: translateX(2px);
+    }
+
+    @media (max-width: 480px) {
+      .auth-wrap {
+        max-width: 100%;
+      }
+
+      .field {
+        min-height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-wrap" id="authWrap">
+    <div class="segmented" aria-label="Режим авторизации">
+      <button class="segmented-btn active" id="loginTab" type="button">Enter</button>
+      <button class="segmented-btn" id="registerTab" type="button">Register</button>
+    </div>
+
+    <div class="form-fields">
+      <input class="field" id="usernameField" type="text" placeholder="User" aria-label="User" />
+      <input class="field" id="passwordField" type="password" placeholder="Pass" aria-label="Pass" />
+      <input class="field extra-field" id="confirmField" type="password" placeholder="One more time" aria-label="One more time" />
+    </div>
+
+    <div class="form-bottom">
+      <div class="auth-error" id="authError"></div>
+
+      <button class="go-btn" id="goBtn" type="button">
+        <span>Go</span>
+        <span class="go-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </section>
+
+  <script>
+    const authWrap = document.getElementById('authWrap');
+    const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+    const goBtn = document.getElementById('goBtn');
+    const authError = document.getElementById('authError');
+    const usernameField = document.getElementById('usernameField');
+    const passwordField = document.getElementById('passwordField');
+    const confirmField = document.getElementById('confirmField');
+
+    let currentMode = 'login';
+
+    document.querySelector('.form-fields').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') goBtn.click();
+    });
+
+    function showError(text) {
+      authError.textContent = text;
+      authError.classList.add('visible');
+    }
+
+    function hideError() {
+      authError.classList.remove('visible');
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isRegister = mode === 'register';
+
+      loginTab.classList.toggle('active', !isRegister);
+      registerTab.classList.toggle('active', isRegister);
+      authWrap.classList.toggle('register-mode', isRegister);
+
+      hideError();
+    }
+
+    loginTab.addEventListener('click', () => setMode('login'));
+    registerTab.addEventListener('click', () => setMode('register'));
+
+    async function doLogin(username, password) {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Login failed');
+      return data;
+    }
+
+    goBtn.addEventListener('click', async () => {
+      hideError();
+
+      const username = usernameField.value.trim();
+      const password = passwordField.value;
+
+      if (!username || !password) {
+        showError('Fill in all fields');
+        return;
+      }
+
+      if (currentMode === 'register') {
+        const confirm = confirmField.value;
+
+        if (!confirm) {
+          showError('Fill in all fields');
+          return;
+        }
+
+        if (password !== confirm) {
+          showError("Passwords don't match");
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showError(data.error || 'Registration failed');
+            return;
+          }
+
+          await doLogin(username, password);
+          window.location.href = '/static/notes.html';
+        } catch (err) {
+          showError(err.message);
+        }
+
+        return;
+      }
+
+      try {
+        await doLogin(username, password);
+        window.location.href = '/static/notes.html';
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+  </script>
+</body>
+</html>
